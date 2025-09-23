@@ -1,73 +1,25 @@
-# React + TypeScript + Vite
+HACKOPOTAMUS – Psychological Assistance and Disaster Counseling Support Application
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+After a disaster, mental health is often overlooked, leaving individuals vulnerable to stress, anxiety, and trauma. HACKOPOTAMUS is a web application designed to provide timely psychological support by connecting users with trained counselors through chat, voice, and video calls. The platform also offers multilingual support, access to curated resources such as guides, videos, and NGO contacts, and facilitates online relief group formations for community support.
 
-Currently, two official plugins are available:
+Key Features:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+User-Counselor Communication: Chat, voice, and video calls for real-time counseling.
 
-## React Compiler
+Multilingual Support: Reach users in multiple languages to ensure accessibility.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Online Support Groups: Create and join relief groups for collective emotional support.
 
-## Expanding the ESLint configuration
+Resource Hub: Access contacts, NGOs, books, videos, and coping strategies.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Additional Features: Track personal progress via self-condition reports and enable donations to support affected communities.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Technology Stack:
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+Frontend: React + Tailwind CSS
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+Backend/Database: Firebase (Authentication, Firestore, Storage)
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Internationalization: i18n (multilingual support)
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+Objective: Provide immediate, accessible, and scalable psychological assistance to individuals impacted by disasters, ensuring mental health support is never overlooked.

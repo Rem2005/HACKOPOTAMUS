@@ -14,7 +14,7 @@ const App: React.FC = () => {
         <Route path="/" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/user-dashboard" element={<UserDashboard />} />
-        <Route path="/counsellor-dashboard" element={<CounselorDashboard />} />
+        <Route path="/counselor-dashboard" element={<CounselorDashboard />} />
       </Routes>
     </Router>
   );
