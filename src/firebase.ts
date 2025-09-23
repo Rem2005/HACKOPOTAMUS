@@ -76,3 +76,20 @@ export const getUserRole = async (uid) => {
         return null;
     }
 };
+
+// src/firebase.ts
+// ... (keep all the existing code)
+
+import {
+  // ... other imports
+  signOut,
+} from "firebase/auth";
+
+// ... (existing functions: signUpWithEmail, logInWithEmail, getUserRole)
+
+/**
+ * Signs out the current user.
+ */
+export const logOut = () => {
+  return signOut(auth);
+};
