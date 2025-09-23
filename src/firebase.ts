@@ -93,3 +93,34 @@ import {
 export const logOut = () => {
   return signOut(auth);
 };
+
+
+
+// src/firebase.ts
+// ... (keep all the existing code)
+
+import {
+  // ... other firestore imports
+  collection,
+  addDoc,
+  serverTimestamp,
+} from "firebase/firestore";
+
+// ... (existing functions)
+
+/**
+ * Sends a message to a specific chat.
+ * @param {string} chatId - The ID of the chat document.
+ * @param {object} messageData - The message object.
+ */
+export const sendMessage = async (chatId, messageData) => {
+  try {
+    const messagesColRef = collection(db, "chats", chatId, "messages");
+    await addDoc(messagesColRef, {
+      ...messageData,
+      createdAt: serverTimestamp(), // Use the server's timestamp
+    });
+  } catch (error) {
+    console.error("Error sending message:", error);
+  }
+};
