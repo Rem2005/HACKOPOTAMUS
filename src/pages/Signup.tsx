@@ -1,12 +1,19 @@
 // src/pages/Signup.tsx
 
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link as RouterLink } from 'react-router-dom';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
 import { auth, db } from '../firebase';
+import {
+  Container, Box, Avatar, Typography, TextField, Button,
+  CircularProgress, Alert, Grid, Link, FormControl, FormLabel,
+  RadioGroup, FormControlLabel, Radio
+} from '@mui/material';
+import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 
 const Signup: React.FC = () => {
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState('user');
@@ -18,84 +25,61 @@ const Signup: React.FC = () => {
     e.preventDefault();
     setLoading(true);
     setError(null);
-
+    if (password.length < 6) { setError("Password must be at least 6 characters long."); setLoading(false); return; }
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
-
-      // Save user data to Firestore with their selected role
-      await setDoc(doc(db, "users", user.uid), {
-        email: user.email,
-        role: role,
-        createdAt: new Date()
-      });
-
-      if (role === 'user') {
-        navigate('/user-dashboard');
-      } else {
-        navigate('/counselor-dashboard');
-      }
-
+      await setDoc(doc(db, "users", user.uid), { name: name, email: user.email, role: role, createdAt: new Date() });
+      if (role === 'user') navigate('/user-dashboard');
+      else navigate('/counselor-dashboard');
     } catch (err: any) {
-      setError(err.message);
+      if (err.code === 'auth/email-already-in-use') { setError('This email address is already in use.'); } 
+      else { setError('An unexpected error occurred.'); }
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="flex justify-center items-center h-screen bg-gray-100">
-      <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
-        <h1 className="text-3xl font-bold text-center mb-6">Sign Up</h1>
-        <form onSubmit={handleSignup}>
-          <div className="mb-4">
-            <label className="block text-gray-700 mb-2">Email</label>
-            <input
-              type="email"
-              className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </div>
-          <div className="mb-4">
-            <label className="block text-gray-700 mb-2">Password</label>
-            <input
-              type="password"
-              className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </div>
-          <div className="mb-6">
-            <label className="block text-gray-700 mb-2">Select Role</label>
-            <select
-              className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-            >
-              <option value="user">User</option>
-              <option value="counselor">Counselor</option>
-            </select>
-          </div>
-          {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
-          <button
-            type="submit"
-            className="w-full bg-indigo-500 text-white py-2 rounded-lg hover:bg-indigo-600 transition-colors"
-            disabled={loading}
-          >
-            {loading ? 'Signing up...' : 'Sign Up'}
-          </button>
-        </form>
-        <p className="mt-4 text-center text-gray-600">
-          Already have an account?{' '}
-          <span className="text-indigo-500 cursor-pointer hover:underline" onClick={() => navigate('/')}>
-            Login
-          </span>
-        </p>
-      </div>
-    </div>
+    <Box
+      sx={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: '100vh',
+        // --- THIS IS THE UPDATE ---
+        backgroundImage: `url(/bgblur.png)`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      }}
+    >
+      <Container component="main" maxWidth="xs" sx={{ p: 0 }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: 3, backgroundColor: 'white', borderRadius: 2, boxShadow: 3 }}>
+          <Avatar sx={{ m: 1, bgcolor: 'secondary.main' }}><LockOutlinedIcon /></Avatar>
+          <Typography component="h1" variant="h5">Sign up</Typography>
+          <Box component="form" onSubmit={handleSignup} noValidate sx={{ mt: 1 }}>
+            {error && <Alert severity="error" sx={{ width: '100%', mt: 2, mb: 1 }}>{error}</Alert>}
+            <TextField margin="normal" required fullWidth id="name" label="Full Name" name="name" autoComplete="name" autoFocus value={name} onChange={(e) => setName(e.target.value)} disabled={loading} />
+            <TextField margin="normal" required fullWidth id="email" label="Email Address" name="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} disabled={loading} />
+            <TextField margin="normal" required fullWidth name="password" label="Password" type="password" id="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} disabled={loading} />
+            <FormControl component="fieldset" margin="normal" required>
+              <FormLabel component="legend">I am a...</FormLabel>
+              <RadioGroup row aria-label="role" name="role" value={role} onChange={(e) => setRole(e.target.value)}>
+                <FormControlLabel value="user" control={<Radio />} label="User" disabled={loading} />
+                <FormControlLabel value="counselor" control={<Radio />} label="Counselor" disabled={loading} />
+              </RadioGroup>
+            </FormControl>
+            <Box sx={{ position: 'relative', mt: 3, mb: 2 }}>
+              <Button type="submit" fullWidth variant="contained" disabled={loading}>Sign Up</Button>
+              {loading && <CircularProgress size={24} sx={{ position: 'absolute', top: '50%', left: '50%', marginTop: '-12px', marginLeft: '-12px' }} />}
+            </Box>
+            <Grid container justifyContent="flex-end">
+              <Grid item><Link component={RouterLink} to="/login" variant="body2">{"Already have an account? Sign in"}</Link></Grid>
+            </Grid>
+          </Box>
+        </Box>
+      </Container>
+    </Box>
   );
 };
 

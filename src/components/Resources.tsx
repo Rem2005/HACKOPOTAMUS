@@ -1,7 +1,23 @@
+// src/pages/ResourcesPage.tsx
+
 import React, { useEffect, useState } from "react";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "../firebase";
-import { useTranslation } from 'react-i18next'; // Import the i18n hook
+import { useTranslation } from 'react-i18next';
+
+// MUI Imports
+import { 
+    Box, 
+    Typography, 
+    Grid, 
+    Card, 
+    CardContent, 
+    CardActions, 
+    Button, 
+    CircularProgress, 
+    Link 
+} from '@mui/material';
+import ArticleIcon from '@mui/icons-material/Article';
 
 interface Resource {
   id: string;
@@ -10,10 +26,10 @@ interface Resource {
   link?: string;
 }
 
-const Resources: React.FC = () => {
+const ResourcesPage: React.FC = () => {
   const [resources, setResources] = useState<Resource[]>([]);
   const [loading, setLoading] = useState(true);
-  const { t } = useTranslation(); // Initialize the translation hook
+  const { t } = useTranslation();
 
   useEffect(() => {
     const fetchResources = async () => {
@@ -21,7 +37,7 @@ const Resources: React.FC = () => {
         const querySnapshot = await getDocs(collection(db, "resources"));
         const data: Resource[] = querySnapshot.docs.map((doc) => ({
           id: doc.id,
-          ...(doc.data() as Omit<Resource, 'id'>), // Correct TS type assertion
+          ...(doc.data() as Omit<Resource, 'id'>),
         }));
         setResources(data);
       } catch (err) {
@@ -36,42 +52,52 @@ const Resources: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center mt-10">
-        <p className="text-xl font-semibold text-gray-700">{t('resources_loading')}</p>
-      </div>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', mt: 4, flexDirection: 'column' }}>
+        <CircularProgress />
+        <Typography sx={{ mt: 2 }}>{t('resources_loading')}</Typography>
+      </Box>
     );
   }
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-6 text-center">{t('resources_title')}</h1>
+    <Box sx={{ p: 3 }}>
+      <Typography variant="h4" component="h1" gutterBottom align="center">
+        {t('resources_title')}
+      </Typography>
+      
       {resources.length === 0 ? (
-        <p className="text-center text-gray-600">{t('resources_none_available')}</p>
+        <Typography align="center" color="text.secondary">
+            {t('resources_none_available')}
+        </Typography>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <Grid container spacing={3} sx={{ mt: 2 }}>
           {resources.map((res) => (
-            <div
-              key={res.id}
-              className="bg-white rounded-2xl shadow-md p-5 hover:shadow-lg transition"
-            >
-              <h2 className="text-lg font-semibold mb-2">{res.title}</h2>
-              <p className="text-sm text-gray-600 mb-3">{res.description}</p>
-              {res.link && (
-                <a
-                  href={res.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-blue-600 hover:underline text-sm font-medium"
-                >
-                  {t('view_resource_link')} →
-                </a>
-              )}
-            </div>
+            <Grid item xs={12} sm={6} md={4} key={res.id}>
+              <Card sx={{ display: 'flex', flexDirection: 'column', height: '100%', borderRadius: 2, boxShadow: 3 }}>
+                <CardContent sx={{ flexGrow: 1 }}>
+                  <Typography variant="h6" component="h2" gutterBottom>
+                    {res.title}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {res.description}
+                  </Typography>
+                </CardContent>
+                {res.link && (
+                  <CardActions>
+                    <Link href={res.link} target="_blank" rel="noopener noreferrer" sx={{ textDecoration: 'none', width: '100%' }}>
+                      <Button fullWidth variant="contained" startIcon={<ArticleIcon />}>
+                        {t('view_resource_link')}
+                      </Button>
+                    </Link>
+                  </CardActions>
+                )}
+              </Card>
+            </Grid>
           ))}
-        </div>
+        </Grid>
       )}
-    </div>
+    </Box>
   );
 };
 
-export default Resources;
+export default ResourcesPage;

@@ -2,82 +2,133 @@
 
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { onAuthStateChanged, signOut } from 'firebase/auth';
+import { signOut } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from '../firebase';
+import CounselorListComponent from './CounselorListComponent';
+import ResourcesPage from './ResourcesPage'; // <-- Import the real ResourcesPage
+
+// MUI Imports
+import {
+  Box, AppBar, Toolbar, Typography, Drawer, List, ListItem, ListItemButton,
+  ListItemIcon, ListItemText, Grid, Card, CardContent, CircularProgress, Button
+} from '@mui/material';
+import DashboardIcon from '@mui/icons-material/Dashboard';
+import ChatIcon from '@mui/icons-material/Chat';
+import LibraryBooksIcon from '@mui/icons-material/LibraryBooks';
+import AssessmentIcon from '@mui/icons-material/Assessment';
+import LogoutIcon from '@mui/icons-material/Logout';
+
+const drawerWidth = 240;
+
+const DashboardHome: React.FC<{ userData: any }> = ({ userData }) => (
+  <>
+    <Typography variant="h4" gutterBottom>
+      Welcome, {userData?.name || userData?.email}!
+    </Typography>
+    <Grid container spacing={3}>
+      <Grid item xs={12}>
+        <Card>
+          <CardContent>
+            <Typography variant="h6" gutterBottom>Self-Condition Report</Typography>
+            <Typography variant="body1" color="text.secondary">
+              Log your daily mood here to track your progress.
+            </Typography>
+            <Button variant="contained" sx={{ mt: 2 }}>Log Today's Mood</Button>
+          </CardContent>
+        </Card>
+      </Grid>
+    </Grid>
+  </>
+);
+
+const ChatComponent: React.FC = () => <CounselorListComponent />;
+const ResourcesComponent: React.FC = () => <ResourcesPage />; // Use the real component
+const ReportComponent: React.FC = () => (
+    <Card>
+      <CardContent>
+        <Typography variant="h5">Your Progress</Typography>
+        <Typography>Charts and summaries of your mood logs will be displayed here.</Typography>
+      </CardContent>
+    </Card>
+);
 
 const UserDashboard: React.FC = () => {
-  const [user, setUser] = useState<any | null>(null);
   const [userData, setUserData] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
+  const [activeView, setActiveView] = useState('dashboard');
   const navigate = useNavigate();
 
+  // Simplified useEffect that relies on ProtectedRoute for authentication
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      if (currentUser) {
-        setUser(currentUser);
-        const docRef = doc(db, "users", currentUser.uid);
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-          setUserData(docSnap.data());
+    const fetchUserData = async () => {
+        const currentUser = auth.currentUser;
+        if(currentUser){
+            const docRef = doc(db, "users", currentUser.uid);
+            const docSnap = await getDoc(docRef);
+            if (docSnap.exists()) {
+              setUserData(docSnap.data());
+            }
         }
-      } else {
-        navigate('/');
-      }
-      setLoading(false);
-    });
-    return () => unsubscribe();
-  }, [navigate]);
+        setLoading(false);
+    };
+    fetchUserData();
+  }, []);
 
   const handleLogout = async () => {
-    try {
-      await signOut(auth);
-      navigate('/');
-    } catch (error) {
-      console.error("Failed to log out:", error);
+    await signOut(auth);
+    navigate('/login');
+  };
+
+  const renderActiveView = () => {
+    switch (activeView) {
+      case 'dashboard': return userData ? <DashboardHome userData={userData} /> : <CircularProgress />;
+      case 'chat': return <ChatComponent />;
+      case 'resources': return <ResourcesComponent />;
+      case 'report': return <ReportComponent />;
+      default: return userData ? <DashboardHome userData={userData} /> : <CircularProgress />;
     }
   };
 
+  const navItems = [
+    { text: 'Dashboard', icon: <DashboardIcon />, view: 'dashboard' },
+    { text: 'Chat', icon: <ChatIcon />, view: 'chat' },
+    { text: 'My Reports', icon: <AssessmentIcon />, view: 'report' },
+    { text: 'Resources', icon: <LibraryBooksIcon />, view: 'resources' },
+  ];
+
   if (loading) {
-    return (
-      <div className="flex justify-center items-center h-screen">
-        <h1 className="text-2xl font-semibold">Loading...</h1>
-      </div>
-    );
+    return <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}><CircularProgress /></Box>;
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 p-8">
-      <div className="bg-white p-6 rounded-lg shadow-md max-w-4xl mx-auto">
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-3xl font-bold text-gray-800">User Dashboard</h1>
-          <button
-            onClick={handleLogout}
-            className="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600 transition-colors"
-          >
-            Logout
-          </button>
-        </div>
-        <p className="text-lg text-gray-600 mb-6">Welcome, {userData?.email}!</p>
-        <p className="text-sm text-gray-500 mb-4">Your role: {userData?.role}</p>
-        
-        {/* Placeholder for Self-Condition Report Section */}
-        <section className="bg-gray-50 p-4 rounded-lg border border-gray-200 mb-6">
-          <h2 className="text-xl font-semibold text-gray-700 mb-4">Self-Condition Report</h2>
-          <div className="bg-white p-4 rounded-md shadow-sm">
-            <p className="text-gray-500">Log your daily mood here to track your progress.</p>
-          </div>
-        </section>
-
-        {/* Placeholder for Resources Hub Section */}
-        <section className="bg-gray-50 p-4 rounded-lg border border-gray-200">
-          <h2 className="text-xl font-semibold text-gray-700 mb-4">Resources Hub</h2>
-          <div className="bg-white p-4 rounded-md shadow-sm">
-            <p className="text-gray-500">Access helpful guides, contacts, and coping strategies.</p>
-          </div>
-        </section>
-      </div>
-    </div>
+    <Box sx={{ display: 'flex' }}>
+      <AppBar position="fixed" sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}>
+        <Toolbar>
+          <Typography variant="h6" noWrap component="div" sx={{ flexGrow: 1 }}>User Dashboard</Typography>
+          <Button color="inherit" onClick={handleLogout} startIcon={<LogoutIcon />}>Logout</Button>
+        </Toolbar>
+      </AppBar>
+      <Drawer variant="permanent" sx={{ width: drawerWidth, flexShrink: 0, [`& .MuiDrawer-paper`]: { width: drawerWidth, boxSizing: 'border-box' } }}>
+        <Toolbar />
+        <Box sx={{ overflow: 'auto' }}>
+          <List>
+            {navItems.map((item) => (
+              <ListItem key={item.text} disablePadding>
+                <ListItemButton selected={activeView === item.view} onClick={() => setActiveView(item.view)}>
+                  <ListItemIcon>{item.icon}</ListItemIcon>
+                  <ListItemText primary={item.text} />
+                </ListItemButton>
+              </ListItem>
+            ))}
+          </List>
+        </Box>
+      </Drawer>
+      <Box component="main" sx={{ flexGrow: 1, p: 3, bgcolor: 'grey.100', minHeight: '100vh' }}>
+        <Toolbar />
+        {renderActiveView()}
+      </Box>
+    </Box>
   );
 };
 
