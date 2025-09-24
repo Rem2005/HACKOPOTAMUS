@@ -1,4 +1,4 @@
-// src/pages/ResourcesPage.tsx
+// src/components/Resources.tsx
 
 import React, { useEffect, useState } from "react";
 import { collection, getDocs } from "firebase/firestore";
@@ -6,16 +6,16 @@ import { db } from "../firebase";
 import { useTranslation } from 'react-i18next';
 
 // MUI Imports
-import { 
-    Box, 
-    Typography, 
-    Grid, 
-    Card, 
-    CardContent, 
-    CardActions, 
-    Button, 
-    CircularProgress, 
-    Link 
+import {
+  Box,
+  Typography,
+  Card,
+  CardContent,
+  CardActions,
+  Button,
+  CircularProgress,
+  Link,
+  Grid, // <-- Fixed: use standard Grid
 } from '@mui/material';
 import ArticleIcon from '@mui/icons-material/Article';
 
@@ -26,7 +26,7 @@ interface Resource {
   link?: string;
 }
 
-const ResourcesPage: React.FC = () => {
+const Resources: React.FC = () => {
   const [resources, setResources] = useState<Resource[]>([]);
   const [loading, setLoading] = useState(true);
   const { t } = useTranslation();
@@ -64,10 +64,10 @@ const ResourcesPage: React.FC = () => {
       <Typography variant="h4" component="h1" gutterBottom align="center">
         {t('resources_title')}
       </Typography>
-      
+
       {resources.length === 0 ? (
         <Typography align="center" color="text.secondary">
-            {t('resources_none_available')}
+          {t('resources_none_available')}
         </Typography>
       ) : (
         <Grid container spacing={3} sx={{ mt: 2 }}>
@@ -100,4 +100,4 @@ const ResourcesPage: React.FC = () => {
   );
 };
 
-export default ResourcesPage;
+export default Resources;

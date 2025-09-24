@@ -55,10 +55,11 @@ const CounselorChatList: React.FC = () => {
 
   // 4. New useEffect to listen for online status changes
   useEffect(() => {
-    const listeners: Function[] = [];
+    const unsubscribes: (() => void)[] = [];
+
     chats.forEach(chat => {
       const clientStatusRef = ref(rtdb, `/status/${chat.clientId}`);
-      const listener = onValue(clientStatusRef, (snapshot) => {
+      const unsubscribe = onValue(clientStatusRef, (snapshot) => {
         const isOnline = snapshot.val()?.state === 'online';
         setChats(prevChats =>
           prevChats.map(c =>
@@ -66,11 +67,14 @@ const CounselorChatList: React.FC = () => {
           )
         );
       });
-      listeners.push(() => clientStatusRef.off('value', listener));
+      unsubscribes.push(unsubscribe); // ✅ Use unsubscribe function
     });
+
     // Cleanup listeners when component unmounts or chats list changes
-    return () => { listeners.forEach(cleanup => cleanup()); };
-  }, [chats.map(c => c.id).join(',')]); // Rerun when the list of chat IDs changes
+    return () => {
+      unsubscribes.forEach(unsub => unsub());
+    };
+  }, [chats.map(c => c.id).join(',')]);
 
   const handleOpenChat = (chatId: string, clientName: string) => {
     navigate(`/counselor-chat/${chatId}`, { state: { clientName } });

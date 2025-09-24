@@ -1,5 +1,6 @@
 // src/App.tsx
-import React from 'react';
+import React from "react";
+import type { ReactNode } from "react";
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import HomePage from './pages/HomePage';
 import Login from './pages/Login';
@@ -12,16 +13,29 @@ import ProtectedRoute from './components/ProtectedRoute';
 import { usePresence } from './hooks/userPresence';
 import { Typography, Box } from '@mui/material';
 
-class ErrorBoundary extends React.Component {
-  state = { error: null };
-  static getDerivedStateFromError(error) {
+// --- Error Boundary with proper types ---
+interface ErrorBoundaryState {
+  error: Error | null;
+}
+
+interface ErrorBoundaryProps {
+  children: ReactNode;
+}
+
+class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  state: ErrorBoundaryState = { error: null };
+
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
     return { error };
   }
+
   render() {
     if (this.state.error) {
       return (
         <Box sx={{ p: 2, textAlign: 'center' }}>
-          <Typography color="error">Error: {this.state.error.message}</Typography>
+          <Typography color="error">
+            Error: {this.state.error?.message || 'Something went wrong'}
+          </Typography>
         </Box>
       );
     }
@@ -29,6 +43,7 @@ class ErrorBoundary extends React.Component {
   }
 }
 
+// --- App Component ---
 const App: React.FC = () => {
   usePresence();
 

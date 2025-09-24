@@ -6,8 +6,17 @@ import { db, auth } from '../firebase';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, Typography, Button, Grid, CircularProgress, Box, Avatar, Alert } from '@mui/material';
 
+// Define proper interface for counselor
+interface Counselor {
+  id: string;
+  name: string;
+  specialization?: string;
+  bio?: string;
+  isListed: boolean;
+}
+
 const CounselorListComponent: React.FC = () => {
-  const [counselors, setCounselors] = useState<any[]>([]);
+  const [counselors, setCounselors] = useState<Counselor[]>([]);
   const [loading, setLoading] = useState(true);
   const [chatCreationError, setChatCreationError] = useState<string | null>(null);
   const [isCreatingChatId, setIsCreatingChatId] = useState<string | null>(null);
@@ -28,9 +37,9 @@ const CounselorListComponent: React.FC = () => {
       try {
         const q = query(collection(db, "counselors"), where("isListed", "==", true));
         const querySnapshot = await getDocs(q);
-        const counselorsList = querySnapshot.docs
-          .map(doc => ({ id: doc.id, ...doc.data() }))
-          .filter(counselor => counselor.name && typeof counselor.name === 'string');
+        const counselorsList: Counselor[] = querySnapshot.docs
+          .map(doc => ({ id: doc.id, ...doc.data() } as Counselor))
+          .filter((counselor: Counselor) => counselor.name && typeof counselor.name === 'string');
         setCounselors(counselorsList);
       } catch (error) {
         console.error("Error fetching counselors:", error);

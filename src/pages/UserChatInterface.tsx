@@ -50,18 +50,26 @@ const CallComponent: React.FC<{ chatId: string; userId: string }> = ({ chatId, u
 
   useEffect(() => {
     const client = clientRef.current;
-    client.on('user-published', async (user, mediaType) => {
+    
+    // Store function references for proper cleanup
+    const handleUserPublished = async (user: any, mediaType: string) => {
       await client.subscribe(user, mediaType);
       if (mediaType === 'video') {
         setRemoteUsers((prev) => [...prev.filter((u) => u.uid !== user.uid), user]);
       }
-    });
-    client.on('user-unpublished', (user) => {
+    };
+
+    const handleUserUnpublished = (user: any) => {
       setRemoteUsers((prev) => prev.filter((u) => u.uid !== user.uid));
-    });
+    };
+
+    client.on('user-published', handleUserPublished);
+    client.on('user-unpublished', handleUserUnpublished);
+    
     return () => {
-      client.off('user-published');
-      client.off('user-unpublished');
+      // Properly remove listeners with function references
+      client.off('user-published', handleUserPublished);
+      client.off('user-unpublished', handleUserUnpublished);
     };
   }, []);
 

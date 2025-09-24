@@ -73,19 +73,19 @@ const HomePage: React.FC = () => {
           ReMind
         </Typography>
         <Typography 
-  variant="h5" 
-  component="p" 
-  gutterBottom
-  sx={{ 
-    mb: 4, 
-    fontFamily: "'Playfair Display', serif",
-    fontWeight: 'bold', // make it bold
-    color: 'white',
-    textShadow: '0 0 6px rgba(255,255,255,0.6), 0 0 12px rgba(255,255,255,0.4)', // subtle glow
-    animation: `${fadeIn} 1.5s ease-out 0.5s forwards`,
-    opacity: 0,
-  }}
->
+          variant="h5" 
+          component="p" 
+          gutterBottom
+          sx={{ 
+            mb: 4, 
+            fontFamily: "'Playfair Display', serif",
+            fontWeight: 'bold', // make it bold
+            color: 'white',
+            textShadow: '0 0 6px rgba(255,255,255,0.6), 0 0 12px rgba(255,255,255,0.4)', // subtle glow
+            animation: `${fadeIn} 1.5s ease-out 0.5s forwards`,
+            opacity: 0,
+          }}
+        >
           Strength After The Storm
         </Typography>
         <Grid 
